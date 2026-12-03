@@ -711,7 +711,25 @@ def collect():
     return jobs
 
 
+def check_secrets():
+    """Stop right away, with a clear message, if the e-mail secrets are missing (before the slow collection)."""
+    missing = [name for name, value in (("EMAIL_FROM", EMAIL_FROM), ("EMAIL_TO", EMAIL_TO),
+                                        ("EMAIL_PASSWORD", EMAIL_PASSWORD)) if not value]
+    if not missing:
+        return
+    msg = (f"Missing e-mail settings: {', '.join(missing)}. Add them in the repository: "
+           "Settings > Secrets and variables > Actions > New repository secret "
+           "(or export them as environment variables when running locally). "
+           "Use --dry-run to build report.html without sending anything.")
+    # "::error::" makes GitHub Actions show the message as a red annotation on the run
+    print(f"::error title=Missing secrets::{msg}" if os.environ.get("GITHUB_ACTIONS") else f"ERROR: {msg}",
+          file=sys.stderr)
+    sys.exit(1)
+
+
 def main(argv):
+    if "--dry-run" not in argv:
+        check_secrets()
     jobs = collect()
     categorized = categorize_jobs(jobs)
     priority = sorted((j for j in jobs if j["score"] >= PRIORITY_MIN_SCORE),
