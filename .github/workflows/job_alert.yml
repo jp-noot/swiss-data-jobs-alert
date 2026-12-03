@@ -1,13 +1,16 @@
 # Daily Swiss data-jobs alert.
-# Once a day (or on demand), runs aggregate_jobs.py: it collects job postings from several sources,
-# scores and deduplicates them, then e-mails an HTML report.
+# Runs aggregate_jobs.py on demand: it collects job postings from several sources, scores and
+# deduplicates them, then e-mails an HTML report. The daily schedule is currently disabled (see below).
 name: Swiss Data Jobs Alert
 
 on:
-  schedule:
-    # 06:17 UTC = 07:17 CET (Swiss winter time; off-peak minute, as :00-:05 is congested on GitHub)
-    # Cron is always in UTC, so in summer (CEST) the alert arrives at 08:17 Swiss time.
-    - cron: '17 6 * * *'
+  # Daily schedule DISABLED: the alert only runs when started by hand. To turn it back on,
+  # remove the "# " in front of the "schedule:" and "- cron:" lines below.
+  # schedule:
+  #   # 06:17 UTC = 07:17 CET (Swiss winter time; off-peak minute, as :00-:05 is congested on GitHub)
+  #   # Cron is always in UTC, so in summer (CEST) the alert arrives at 08:17 Swiss time.
+  #   - cron: '17 6 * * *'
+  #
   # Adds a "Run workflow" button in the Actions tab to run the alert manually.
   workflow_dispatch:
 
