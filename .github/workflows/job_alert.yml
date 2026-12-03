@@ -1,48 +1,51 @@
-# Daily Swiss data-jobs alert.
-# Runs aggregate_jobs.py on demand: it collects job postings from several sources, scores and
-# deduplicates them, then e-mails an HTML report. The daily schedule is currently disabled (see below).
-name: Swiss Data Jobs Alert
-
-on:
-  # Daily schedule DISABLED: the alert only runs when started by hand. To turn it back on,
-  # remove the "# " in front of the "schedule:" and "- cron:" lines below.
-  # schedule:
-  #   # 06:17 UTC = 07:17 CET (Swiss winter time; off-peak minute, as :00-:05 is congested on GitHub)
-  #   # Cron is always in UTC, so in summer (CEST) the alert arrives at 08:17 Swiss time.
-  #   - cron: '17 6 * * *'
-  #
-  # Adds a "Run workflow" button in the Actions tab to run the alert manually.
-  workflow_dispatch:
-
-jobs:
-  run-pipeline:
-    runs-on: ubuntu-latest
-    steps:
-      # Download the repository code onto the runner.
-      - name: Check out the repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      # aggregate_jobs.py only needs "requests" from outside the standard library
-      # (the e-mail part uses smtplib/imaplib, which are built in). Dependencies live in requirements.txt.
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Run the alert script
-        # Credentials come from the repository secrets (Settings > Secrets and variables > Actions);
-        # they are never stored in the code. The script sends the report through Gmail (SMTP).
-        env:
-          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}          # sender address
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}              # recipient address
-          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}  # password used to log in to Gmail
-          # Optional settings read by the script, left at their defaults here:
-          #   MAX_DAYS_OLD=1     only keep postings from the last N days
-          #   INCLUDE_GERMAN=0   set to 1 to also match German keywords
-          #   LINKEDIN_IMAP=0    set to 1 to read LinkedIn alert e-mails from the Gmail inbox (IMAP)
-        run: python aggregate_jobs.py
+# WORKFLOW DISABLED: the whole file is commented out, so nothing runs (neither daily nor manually).
+# To re-enable it, remove the leading "# " from every line below this header (and delete the header).
+#
+# # Daily Swiss data-jobs alert.
+# # Runs aggregate_jobs.py on demand: it collects job postings from several sources, scores and
+# # deduplicates them, then e-mails an HTML report. The daily schedule is currently disabled (see below).
+# name: Swiss Data Jobs Alert
+#
+# on:
+#   # Daily schedule DISABLED: the alert only runs when started by hand. To turn it back on,
+#   # remove the "# " in front of the "schedule:" and "- cron:" lines below.
+#   # schedule:
+#   #   # 06:17 UTC = 07:17 CET (Swiss winter time; off-peak minute, as :00-:05 is congested on GitHub)
+#   #   # Cron is always in UTC, so in summer (CEST) the alert arrives at 08:17 Swiss time.
+#   #   - cron: '17 6 * * *'
+#   #
+#   # Adds a "Run workflow" button in the Actions tab to run the alert manually.
+#   workflow_dispatch:
+#
+# jobs:
+#   run-pipeline:
+#     runs-on: ubuntu-latest
+#     steps:
+#       # Download the repository code onto the runner.
+#       - name: Check out the repository
+#         uses: actions/checkout@v4
+#
+#       - name: Set up Python
+#         uses: actions/setup-python@v5
+#         with:
+#           python-version: '3.11'
+#
+#       # aggregate_jobs.py only needs "requests" from outside the standard library
+#       # (the e-mail part uses smtplib/imaplib, which are built in). Dependencies live in requirements.txt.
+#       - name: Install dependencies
+#         run: |
+#           python -m pip install --upgrade pip
+#           pip install -r requirements.txt
+#
+#       - name: Run the alert script
+#         # Credentials come from the repository secrets (Settings > Secrets and variables > Actions);
+#         # they are never stored in the code. The script sends the report through Gmail (SMTP).
+#         env:
+#           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}          # sender address
+#           EMAIL_TO: ${{ secrets.EMAIL_TO }}              # recipient address
+#           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}  # password used to log in to Gmail
+#           # Optional settings read by the script, left at their defaults here:
+#           #   MAX_DAYS_OLD=1     only keep postings from the last N days
+#           #   INCLUDE_GERMAN=0   set to 1 to also match German keywords
+#           #   LINKEDIN_IMAP=0    set to 1 to read LinkedIn alert e-mails from the Gmail inbox (IMAP)
+#         run: python aggregate_jobs.py
