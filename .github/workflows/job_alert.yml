@@ -25,11 +25,11 @@ jobs:
           python-version: '3.11'
 
       # aggregate_jobs.py only needs "requests" from outside the standard library
-      # (the e-mail part uses smtplib/imaplib, which are built in). requirements.txt is not used here.
+      # (the e-mail part uses smtplib/imaplib, which are built in). Dependencies live in requirements.txt.
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests
+          pip install -r requirements.txt
 
       - name: Run the alert script
         # Credentials come from the repository secrets (Settings > Secrets and variables > Actions);
